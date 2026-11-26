@@ -19,11 +19,11 @@ layout: default
     <h1 class="post-title">{{ page.title }}</h1>
     <p class="post-meta">{{ page.date | date: "%B %-d, %Y" }}{%- if page.author -%} • {{ page.author }}{%- endif -%}{%- if page.meta -%} • {{ page.meta }}{%- endif -%}</p>
     <p class="post-tags">
-      <a href="{{ year | prepend: '/blog/' | prepend: site.baseurl}}"> <i class="fas fa-calendar fa-sm"></i> {{ year }} </a>
+      <a href="{{ year | prepend: '/blog/' | append: '/' | relative_url }}"> <i class="fas fa-calendar fa-sm"></i> {{ year }} </a>
       {%- if tags != "" %}
       &nbsp; &middot; &nbsp;
         {% for tag in page.tags -%}
-        <a href="{{ tag | slugify | prepend: '/blog/tag/' | prepend: site.baseurl}}">
+        <a href="{{ tag | slugify | prepend: '/blog/tag/' | append: '/' | relative_url }}">
           <i class="fas fa-hashtag fa-sm"></i> {{ tag }}</a> &nbsp;
           {% endfor -%}
       {% endif %}
@@ -31,8 +31,8 @@ layout: default
       {%- if categories != "" %}
       &nbsp; &middot; &nbsp;
         {% for category in page.categories -%}
-        <a href="{{ category | slugify | prepend: '/blog/category/' | prepend: site.baseurl}}">
-          <i class="fas fa-tag fa-sm"></i> {{ category }}</a> &nbsp;
+        <a href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">
+          <i class="fas fa-tag fa-sm"></i> {% if category == 'lessons-in-maths' %}Lessons in Maths{% else %}{{ category }}{% endif %}</a> &nbsp;
           {% endfor -%}
       {% endif %}
 
@@ -42,6 +42,16 @@ layout: default
   <article class="post-content">
     {{ content }}
   </article>
+
+  {% if page.collection == 'posts' %}
+    <nav class="my-4" aria-label="Blog navigation">
+      {% if page.categories contains 'lessons-in-maths' %}
+        <a href="{{ '/blog/category/lessons-in-maths/' | relative_url }}">Back to all lessons</a>
+      {% else %}
+        <a href="{{ '/blog/' | relative_url }}">Back to the diary</a>
+      {% endif %}
+    </nav>
+  {% endif %}
 
   {%- if site.related_blog_posts.enabled -%}
     {%- if page.related_posts == null or page.related_posts -%}

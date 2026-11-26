@@ -117,8 +117,8 @@ bing_site_verification:  # out your bing-site-verification ID (Bing Webmaster)
 # -----------------------------------------------------------------------------
 
 blog_name: A Diary of a Mathematician # blog_name will be displayed in your blog page
-blog_nav_title: # Blog  # hidden until the first post; set back to "Blog" to show it. Your blog must have a title for it to be displayed in the nav bar
-blog_description: A personal website and Blog for my commonplace notes to share with others interested # a simple whitespace theme for academics
+blog_nav_title: Blog
+blog_description: Each week I pick a question from my maths lessons and work through it here. This is also where I keep the other ideas I want to come back to.
 permalink: /blog/:year/:title/
 
 # Pagination
@@ -230,8 +230,14 @@ plugins:
   - jekyll-twitter-plugin
   - jemoji
 
-# Sitemap settings
+# Front matter defaults
 defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      related_posts: false
   - scope:
       path: "assets"
     values:

@@ -1,0 +1,9 @@
+<ul class="post-list">
+  {% for post in include.posts %}
+    <li>
+      <p class="post-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %B %Y" }}</time></p>
+      <h2 class="h4"><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+      {% if post.description %}<p class="mb-0">{{ post.description | escape }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

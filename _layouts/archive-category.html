@@ -5,23 +5,17 @@ layout: default
 <div class="post">
 
   <header class="post-header">
+    {% if page.title == 'lessons-in-maths' %}
+    <h1 class="post-title">Lessons in Maths</h1>
+    <p>Worked examples and questions from my weekly maths lessons, newest first.</p>
+    <p><a href="{{ '/blog/' | relative_url }}">Back to the diary</a></p>
+    {% else %}
     <h1 class="post-title"> <i class="fas fa-tag fa-sm"></i> {{ page.title }} </h1>
     <p class="post-description"> an archive of posts in this category </p>
+    {% endif %}
   </header>
 
-  <article>
-    <div class="table-responsive">
-      <table class="table table-sm table-borderless">
-        {% for post in page.posts %}
-        <tr>
-          <th scope="row">{{ post.date | date: "%b %-d, %Y" }}</th>
-          <td>
-              <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-          </td>
-        </tr>
-      {% endfor %}
-      </table>
-    </div>
-  </article>
+  {% assign posts = page.posts | sort: "date" | reverse %}
+  {% include blog-post-list.html posts=posts %}
 
 </div>

@@ -1,16 +1,20 @@
 ---
-published: false
 layout: default
-title: blog
+title: A Diary of a Mathematician
+permalink: /blog/
 magenta_starfield: true
 ---
 
 <div class="post">
 
-  <div class="header-bar">
-    <h1>{{ site.blog_name }}</h1>
-    <h2>Personal posts will appear here soon.</h2>
-  </div>
-  <p class="mt-3">No posts published yet.</p>
+  <header class="post-header">
+    <h1 class="post-title">{{ site.blog_name | escape }}</h1>
+    <p>{{ site.blog_description | escape }}</p>
+    {% if site.categories['lessons-in-maths'] %}
+      <p><a href="{{ '/blog/category/lessons-in-maths/' | relative_url }}">Browse all Lessons in Maths</a></p>
+    {% endif %}
+  </header>
+
+  {% include blog-post-list.html posts=site.posts %}
 
 </div>
