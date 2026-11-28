@@ -118,7 +118,7 @@ bing_site_verification:  # out your bing-site-verification ID (Bing Webmaster)
 
 blog_name: A Diary of a Mathematician # blog_name will be displayed in your blog page
 blog_nav_title: Blog
-blog_description: Each week I pick a question from my maths lessons and work through it here. This is also where I keep the other ideas I want to come back to.
+blog_description: Each week I pick a question that i studied and I try to write up some lessons learnt. I prefer not to spam LinkedIn with all my absolutely brilliant, novel, amazing ideas. But in case anybody wants to know what I like learning about, here is where you'd find it.
 permalink: /blog/:year/:title/
 
 # Pagination
