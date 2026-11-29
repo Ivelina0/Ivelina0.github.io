@@ -2,13 +2,74 @@
 title: "If someone hands me a pattern of points, can I tell what generated it?"
 description: "This week a colleague gave a talk that got me thinking about an old undergraduate project of mine."
 categories: [lessons-in-maths]
+_styles: |
+  .pointnet-scores {
+    background: var(--global-bg-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .pointnet-scores.table th, .pointnet-scores.table td {
+    padding: .65rem clamp(.35rem, 1.5vw, 1rem);
+    border-color: var(--global-divider-color);
+  }
+  .pointnet-scores thead, .pointnet-scores tfoot {
+    background: var(--global-card-bg-color);
+  }
+  .pointnet-scores td strong {
+    color: var(--global-theme-color);
+  }
 ---
 
 This week a colleague gave a talk that got me thinking about an old undergraduate project of mine.  His main question was “If someone hands me a pattern of points, can I tell what generated it?”. The methods for doing that were based on the two papers [DeepSets](https://arxiv.org/abs/1703.06114) and [PointNet](https://arxiv.org/abs/1612.00593).
 
 PointNet uses one Multi-Layer Perceptron (MLP) to extract features from each coordinate, e.g. a 3D scan point (x,y,z) , to create a summary table. The summary table output consists of object points as rows and object traits the as columns headers, and each entry shows how strongly that feature responds to that point. A final pooling layer then takes the strongest clues found across all points and condenses it into a summary table. Then a second neural network takes the classification summary and predicts what the object is, such as a chair, car, or airplane.
 
+**Could these points belong to a chair or a backless stool?** Both can have a seat about 45 cm above the floor. A point near 90 cm could be evidence of a chair back. In this toy example, we choose two features and a classifier so we can follow the arithmetic by hand. PointNet learns these functions during training. [PointNet, §4.2 and Figure 2](https://arxiv.org/html/1612.00593#S4.SS2)
+
+Both features use the height coordinate $$z$$. A point scores 1 at the target height, and the score falls by 0.2 for every 10 cm away, down to a minimum of zero. For example, a point 85 cm above the floor is 40 cm from the seat target and only 5 cm from the backrest target. Its two scores are 0.2 and 0.9.
+
+<div class="table-responsive">
+  <table class="table pointnet-scores text-right" aria-label="Feature responses for three scan points and their column maxima">
+    <thead>
+      <tr>
+        <th scope="col" class="text-left">Scan point<br><small>(x, y, z) in cm</small></th>
+        <th scope="col">Near seat height<br><small>45 cm</small></th>
+        <th scope="col">Near backrest height<br><small>90 cm</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row" class="text-left">Top of backrest<br><small class="text-nowrap">(0, 15, 85)</small></th>
+        <td class="align-middle">0.2</td>
+        <td class="align-middle"><strong>0.9</strong></td>
+      </tr>
+      <tr>
+        <th scope="row" class="text-left">Corner of seat<br><small class="text-nowrap">(−18, 24, 45)</small></th>
+        <td class="align-middle"><strong>1.0</strong></td>
+        <td class="align-middle">0.1</td>
+      </tr>
+      <tr>
+        <th scope="row" class="text-left">Foot of leg<br><small class="text-nowrap">(12, 16, 0)</small></th>
+        <td class="align-middle">0.1</td>
+        <td class="align-middle">0.0</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" class="text-left"><strong>Whole scan</strong><br><small>Max-pooled response</small></th>
+        <td class="align-middle"><strong>1.0</strong></td>
+        <td class="align-middle"><strong>0.9</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+Read down each column. The corner of the seat gives the strongest seat response, $$s=1.0$$, and the top of the backrest gives the strongest backrest response, $$b=0.9$$. Suppose our classifier scores a chair as $$s+b$$ and a backless stool as $$s+(1-b)$$. The **chair scores 1.9** and the **stool scores 1.1**, so the classifier predicts **chair**.
+
+Now cover the backrest row. The seat response stays at 1.0, but the strongest remaining backrest response is only 0.1. The scores reverse. The same classifier now predicts **stool**.
+
 Deep Sets uses a similar approach for sets of elements. However, instead of taking the strongest (max-pooling) score across the points, it uses sum-pooling layer which adds up the values in each column.
+
+Try summing all three point rows in the table. The seat responses add up to **1.3** and the backrest responses to **1.0**. That gives the sum-pooled pair **(1.3, 1.0)**, while max pooling gave **(1.0, 0.9)**. [Deep Sets, §3.1](https://arxiv.org/pdf/1703.06114#page=3)
 
 My colleague was trying to use these approaches to learn patterns of different Spatial Point processes, some of which are the Homogeneous Poisson process, Neyman–Scott process, Thomas process, Matérn cluster process, Gauss–Poisson process, Cauchy cluster process. He simulated patterns of points from several of the spatial point processes, then tested the methodology with tree models and neural network models seperately to identify which model the points were coming from. In other words, he asked "Given a new pattern, could a classifier recognise which model had generated it? And could a regression model estimate the parameters used to produce it?"
 
